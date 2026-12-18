@@ -1,9 +1,23 @@
 "use client";
 
 import type { CSSProperties, ReactNode } from "react";
-import { useEffect, useRef } from "react";
+import { createContext, useContext, useEffect, useRef } from "react";
 
 import { useMobile } from "@/hooks/use-mobile";
+
+const VerticalBlockLayoutContext = createContext(false);
+
+export function VerticalBlockLayout({ children }: { children: ReactNode }) {
+  return (
+    <VerticalBlockLayoutContext.Provider value={true}>
+      {children}
+    </VerticalBlockLayoutContext.Provider>
+  );
+}
+
+export function useVerticalBlockLayout() {
+  return useContext(VerticalBlockLayoutContext);
+}
 
 export type GridArea = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
 
@@ -137,6 +151,7 @@ export function GridItem({
 }: GridItemProps) {
   const itemRef = useRef<HTMLDivElement>(null);
   const isMobile = useMobile();
+  const isVertical = useVerticalBlockLayout();
   const mobileHeight = height ?? 1 / width;
   const gridSelector = isMobile ? ".grid.grid-cols-12" : ".grid.grid-rows-12";
   const activeAreas = isMobile ? (mobileAreas ?? DEFAULT_MOBILE_AREAS) : areas;
@@ -145,7 +160,7 @@ export function GridItem({
 
   useEffect(() => {
     const element = itemRef.current;
-    if (!element) return;
+    if (!element || isVertical) return;
 
     element.style.setProperty("--width-scale", width.toString());
 
@@ -206,11 +221,32 @@ export function GridItem({
     areas.length,
     gridSelector,
     isMobile,
+    isVertical,
     mobileAutoHeight,
     mobileHeight,
     width,
     fixedHeight,
   ]);
+
+  if (isVertical) {
+    const columns = mobileAreas?.length || 12;
+    const size = `clamp(3rem, ${mobileHeight * 100}cqw, 24rem)`;
+    return (
+      <div
+        className={`${className} border-border border min-w-0 max-w-full [overflow-wrap:anywhere]`}
+        style={{
+          gridColumnEnd: `span ${columns}`,
+          ...(mobileAutoHeight
+            ? {}
+            : fixedHeight
+              ? { height: size }
+              : { minHeight: size }),
+        }}
+      >
+        {children}
+      </div>
+    );
+  }
 
   const gridPositionClass = isMobile
     ? (() => {
@@ -262,11 +298,15 @@ export default function RowGrid({
 }: RowGridProps) {
   const isMobile = useMobile();
 
-  const baseClass = isMobile
-    ? "grid grid-cols-12 auto-rows-max grid-flow-row w-full pb-8"
-    : full
-      ? "grid grid-rows-12 grid-flow-col-dense gap-0 h-full w-full"
-      : "grid grid-rows-12 auto-cols-max grid-flow-col-dense gap-0 h-full min-w-max";
+  const isVertical = useVerticalBlockLayout();
+
+  const baseClass = isVertical
+    ? "grid grid-cols-12 auto-rows-auto w-full min-w-0 [container-type:inline-size]"
+    : isMobile
+      ? "grid grid-cols-12 auto-rows-max grid-flow-row w-full pb-8"
+      : full
+        ? "grid grid-rows-12 grid-flow-col-dense gap-0 h-full w-full"
+        : "grid grid-rows-12 auto-cols-max grid-flow-col-dense gap-0 h-full min-w-max";
 
   const combinedClassName = className ? `${baseClass} ${className}` : baseClass;
 
