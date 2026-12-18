@@ -2,6 +2,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 
 import HorizontalScroll from "@/components/client/layout/HorizontalScroll";
 import MainLayout from "@/components/client/layout/MainLayout";
+import { VerticalBlockLayout } from "@/components/client/layout/RowGrid";
 import PageTextContentLayout from "@/components/server/features/pages/PageTextContentLayout";
 import BlockRenderer from "@/components/server/renderer/BlockRenderer";
 import JsonLdScript from "@/components/server/seo/JsonLdScript";
@@ -191,6 +192,22 @@ async function renderMainPage(slug: string[] | undefined) {
       (await resolveBlockData(config, resolvedParams, {
         pageId: page.id,
       })) || {};
+
+    if (isHomePage) {
+      return (
+        <MainLayout type="vertical" nopadding>
+          <JsonLdScript id="jsonld-main" graph={jsonLdGraph} />
+          <div
+            className="mx-auto grid w-full max-w-[85rem] min-w-0 gap-8 px-4 py-6 sm:px-6"
+            data-home-layout="vertical"
+          >
+            <VerticalBlockLayout>
+              <BlockRenderer blocks={blocks} />
+            </VerticalBlockLayout>
+          </div>
+        </MainLayout>
+      );
+    }
 
     return (
       <MainLayout type="horizontal">
