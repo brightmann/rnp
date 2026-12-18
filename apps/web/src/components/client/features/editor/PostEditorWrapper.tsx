@@ -347,7 +347,8 @@ export function PostEditorWrapper({
           slug: storageKey,
           title: formData.title,
           newSlug: formData.slug !== storageKey ? formData.slug : undefined,
-          content: loadEditorContent(storageKey)?.content || "",
+          // A metadata-only edit may have no local body draft.
+          content: editorData?.content,
           status: formData.status,
           categories: formData.category ? [formData.category] : undefined,
           tags: tagNames.length > 0 ? tagNames : undefined,
@@ -362,7 +363,7 @@ export function PostEditorWrapper({
           metaDescription: formData.metaDescription || undefined,
           metaKeywords: formData.metaKeywords || undefined,
           robotsIndex: formData.robotsIndex,
-          postMode,
+          postMode: editorData?.config?.editorType ? postMode : undefined,
           commitMessage: commitMessage || undefined,
         };
 
