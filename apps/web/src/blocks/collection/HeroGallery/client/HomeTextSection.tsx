@@ -5,7 +5,10 @@ import Image from "next/image";
 import Avatar from "@/../public/avatar.jpg";
 import MarqueeText from "@/blocks/collection/HeroGallery/client/MarqueeText";
 import { ProcessedText } from "@/blocks/core/components";
-import { GridItem } from "@/components/client/layout/RowGrid";
+import {
+  GridItem,
+  useVerticalBlockLayout,
+} from "@/components/client/layout/RowGrid";
 import CMSImage from "@/components/ui/CMSImage";
 import { useConfig } from "@/context/ConfigContext";
 import { useMobile } from "@/hooks/use-mobile";
@@ -33,8 +36,49 @@ export default function HomeTextSection({
   const configuredAvatar = useConfig("site.avatar");
   const avatarSrc = configuredAvatar?.trim() ? configuredAvatar : Avatar;
   const isMobile = useMobile();
+  const isVertical = useVerticalBlockLayout();
 
   if (!title && !slogan) return null;
+
+  if (isVertical) {
+    return (
+      <GridItem areas={[7, 8, 9, 10, 11, 12]} mobileAutoHeight>
+        <div className="flex items-center gap-4 px-5 py-6 sm:px-8">
+          <div className="relative h-12 w-12 shrink-0 sm:h-16 sm:w-16">
+            {logoImage ? (
+              <CMSImage
+                src={logoImage.url}
+                width={logoImage.width}
+                height={logoImage.height}
+                blur={logoImage.blur}
+                alt=""
+                fill
+                className="object-cover"
+              />
+            ) : (
+              <Image src={avatarSrc} alt="" fill className="object-cover" />
+            )}
+          </div>
+          <div className="min-w-0">
+            {title && (
+              <h1
+                className={`text-3xl leading-tight sm:text-5xl ${titleBold ? "font-bold" : ""}`}
+              >
+                <ProcessedText text={title} inline />
+              </h1>
+            )}
+            {slogan && (
+              <p
+                className={`mt-1 text-lg sm:text-2xl ${sloganBold ? "font-bold" : ""}`}
+              >
+                <ProcessedText text={slogan} inline />
+              </p>
+            )}
+          </div>
+        </div>
+      </GridItem>
+    );
+  }
 
   return (
     <>
