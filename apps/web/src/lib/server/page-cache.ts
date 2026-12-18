@@ -74,6 +74,7 @@ export interface PageMatch {
     url: string;
     page?: number;
     slug?: string;
+    pageSize?: number;
   };
 }
 
@@ -708,13 +709,14 @@ export async function getMatchingPage(
         continue;
       }
 
+      const pageSize = resolvePageSizeFromConfig(page.config);
       if (
         isExplicitPage &&
         !(await isValidPublicCollectionPage(
           candidate.path,
           resolvedParams.slug,
           pageVal,
-          resolvePageSizeFromConfig(page.config),
+          pageSize,
         ))
       ) {
         continue;
@@ -725,6 +727,8 @@ export async function getMatchingPage(
         params: {
           url: currentPath,
           ...resolvedParams,
+          // The archive blocks and SEO use the same limit as route validation.
+          ...(page.slug === "/posts/page/:page" ? { pageSize } : {}),
         },
       };
     }
