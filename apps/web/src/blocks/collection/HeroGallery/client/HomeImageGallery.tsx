@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Marquee from "react-fast-marquee";
 import gsap from "gsap";
 
+import { useVerticalBlockLayout } from "@/components/client/layout/RowGrid";
 import CMSImage from "@/components/ui/CMSImage";
 import { useBroadcast } from "@/hooks/use-broadcast";
 import { useMobile } from "@/hooks/use-mobile";
@@ -144,6 +145,7 @@ export default function HomeImageGallery({
   // 获取当前滤镜配置
   const filterConfig = getFilterConfig(filter);
   const isMobile = useMobile();
+  const isVertical = useVerticalBlockLayout();
   const [activeIndex, setActiveIndex] = useState(0);
   const [isAllLoaded, setIsAllLoaded] = useState(true);
   const [isAnimationComplete, setIsAnimationComplete] = useState(true);
@@ -209,6 +211,8 @@ export default function HomeImageGallery({
 
   // 默认可见；收到 loadingComplete 后重新播放入场动画
   useEffect(() => {
+    if (isVertical) return;
+
     const handleLoadingComplete = () => {
       setIsAnimationComplete(false);
       setIsAllLoaded(false);
@@ -235,7 +239,7 @@ export default function HomeImageGallery({
         animationRef.current = null;
       }
     };
-  }, [playEntranceAnimation, resetImagesForReplay]);
+  }, [isVertical, playEntranceAnimation, resetImagesForReplay]);
 
   // 订阅全局鼠标移动事件
   useBroadcast<
@@ -505,7 +509,7 @@ export default function HomeImageGallery({
   return (
     <div
       ref={containerRef}
-      className="h-full w-full flex items-center justify-center overflow-hidden relative"
+      className={`${isVertical ? "h-[clamp(10rem,50cqw,24rem)]" : "h-full"} w-full flex items-center justify-center overflow-hidden relative`}
     >
       {/* 加载提示 */}
       <AutoTransition>
