@@ -96,17 +96,12 @@ export const generateMetadata = async ({
   const match = await getMatchingPage((await params).slug);
   if (!match) return notFound();
   const { page, params: resolvedParams } = match;
-  const config = getSystemPageConfig(page) as PageConfig;
-
-  // 获取 pageSize（用于计算 totalPage）
-  const pageSize =
-    ((config?.data as Record<string, unknown>)?.pageSize as number) ?? 20;
 
   // 准备 SEO 插值参数
   const seoParams: SeoTemplateParams = {
     slug: resolvedParams.slug,
     page: resolvedParams.page,
-    pageSize,
+    pageSize: resolvedParams.pageSize ?? 20,
   };
 
   return getBaseMetadata(
@@ -139,6 +134,7 @@ async function renderMainPage(slug: string[] | undefined) {
   }
 
   const isHomePage = resolvedParams.url === "/";
+  const isPostsArchive = page.slug === "/posts/page/:page";
   const [latestPostsForJsonLd, mainMenus] = await Promise.all([
     isHomePage ? getLatestPublishedPostsForJsonLd(10) : Promise.resolve([]),
     isHomePage ? getActiveMenusByCategory("MAIN") : Promise.resolve([]),
@@ -193,13 +189,14 @@ async function renderMainPage(slug: string[] | undefined) {
         pageId: page.id,
       })) || {};
 
-    if (isHomePage) {
+    if (isHomePage || isPostsArchive) {
       return (
         <MainLayout type="vertical" nopadding>
           <JsonLdScript id="jsonld-main" graph={jsonLdGraph} />
           <div
             className="mx-auto grid w-full max-w-[85rem] min-w-0 gap-8 px-4 py-6 sm:px-6"
-            data-home-layout="vertical"
+            data-home-layout={isHomePage ? "vertical" : undefined}
+            data-posts-layout={isPostsArchive ? "vertical" : undefined}
           >
             <VerticalBlockLayout>
               <BlockRenderer blocks={blocks} />
