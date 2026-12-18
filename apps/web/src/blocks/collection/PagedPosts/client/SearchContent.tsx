@@ -4,7 +4,10 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { RiGhostLine } from "@remixicon/react";
 
 import HighlightedText from "@/components/client/HighlightedText";
-import RowGrid, { GridItem } from "@/components/client/layout/RowGrid";
+import RowGrid, {
+  GridItem,
+  useVerticalBlockLayout,
+} from "@/components/client/layout/RowGrid";
 import ViewCountBatchLoader from "@/components/client/logic/ViewCountBatchLoader";
 import EmptyPostCard from "@/components/server/features/posts/EmptyPostCard";
 import PostCard from "@/components/server/features/posts/PostCard";
@@ -56,6 +59,7 @@ export default function SearchContent({
   totalPages: _totalPages,
   basePath: _basePath,
 }: SearchContentProps) {
+  const isVertical = useVerticalBlockLayout();
   const [posts, setPosts] = useState<PostData[]>(initialPosts);
   const [isSearching, setIsSearching] = useState(false);
   const [currentSearchQuery, setCurrentSearchQuery] = useState(searchQuery);
@@ -228,14 +232,15 @@ export default function SearchContent({
                     {Array.from({ length: 4 }, (_, index) => {
                       const postIndex = rowIndex * 4 + index;
                       const post = posts[postIndex];
+                      if (isVertical && !post) return null;
 
                       return (
                         <GridItem
                           key={post ? post.slug : `empty-${postIndex}`}
                           areas={createArray(index * 3 + 1, (index + 1) * 3)}
                           width={4}
-                          height={0.4}
-                          className=""
+                          height={isVertical ? 0.12 : 0.4}
+                          className={isVertical ? "min-h-24" : ""}
                         >
                           {post ? (
                             <PostCard
@@ -247,6 +252,7 @@ export default function SearchContent({
                                 )
                               }
                               slug={post.slug}
+                              className={isVertical ? "py-3" : undefined}
                               accessMode={post.accessMode}
                               isPinned={post.isPinned}
                               date={post.publishedAt}
