@@ -7,7 +7,10 @@ import {
   RiArrowUpSLine,
 } from "@remixicon/react";
 
-import RowGrid, { GridItem } from "@/components/client/layout/RowGrid";
+import RowGrid, {
+  GridItem,
+  useVerticalBlockLayout,
+} from "@/components/client/layout/RowGrid";
 import Link from "@/components/ui/Link";
 import { useMobile } from "@/hooks/use-mobile";
 import { createArray } from "@/lib/client/create-array";
@@ -26,6 +29,61 @@ export default function PaginationNav({
 }: PaginationNavProps) {
   const pages = Array.from({ length: totalPages }, (_, i) => i + 1);
   const isMobile = useMobile();
+  const isVertical = useVerticalBlockLayout();
+
+  if (isVertical) {
+    if (totalPages < 2) return null;
+
+    const pageHref = (page: number) =>
+      page === 1 ? basePath : `${basePath}/page/${page}`;
+    const linkClass =
+      "inline-flex min-h-11 items-center gap-1 rounded border border-border px-3 hover:bg-muted";
+
+    return (
+      <nav
+        aria-label="文章分页"
+        className="flex flex-wrap items-center justify-center gap-3 pb-4"
+      >
+        {currentPage > 1 && (
+          <Link href={pageHref(currentPage - 1)} className={linkClass}>
+            <RiArrowLeftSLine aria-hidden="true" /> 上一页
+          </Link>
+        )}
+        <div className="flex flex-wrap items-center justify-center gap-1">
+          {pages
+            .filter(
+              (page) => page >= currentPage - 4 && page <= currentPage + 5,
+            )
+            .map((page) =>
+              page === currentPage ? (
+                <span
+                  key={page}
+                  aria-current="page"
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded bg-primary text-primary-foreground"
+                >
+                  {page}
+                </span>
+              ) : (
+                <Link
+                  key={page}
+                  href={pageHref(page)}
+                  aria-label={`第 ${page} 页`}
+                  className={`${linkClass} min-w-11 justify-center`}
+                >
+                  {page}
+                </Link>
+              ),
+            )}
+        </div>
+        {currentPage < totalPages && (
+          <Link href={pageHref(currentPage + 1)} className={linkClass}>
+            下一页 <RiArrowRightSLine aria-hidden="true" />
+          </Link>
+        )}
+      </nav>
+    );
+  }
+
   return (
     <RowGrid className="text-2xl">
       <GridItem
